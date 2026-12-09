@@ -29,24 +29,24 @@ export function generateInsights(transactions, baselines) {
     }
 
     const recentCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    const recentTxs = transactions.filter((t) => t.timestamp >= recentCutoff);
-    const recentTotal = recentTxs.reduce((sum, t) => sum + t.amount, 0);
+    const recentTxs = transactions.filter((t) => (t.timestamp || 0) >= recentCutoff);
+    const recentTotal = recentTxs.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
 
     const timestamps = transactions.map((t) => t.timestamp || 0).filter(Boolean);
     const maxTs = timestamps.length > 0 ? Math.max(...timestamps) : Date.now();
     const minTs = timestamps.length > 0 ? Math.min(...timestamps) : Date.now();
-    const totalDurationMs = maxTs - minTs;
+    const totalDurationMs = Math.max(maxTs - minTs, 0);
     const totalDurationDays = Math.max(totalDurationMs / (1000 * 60 * 60 * 24), 1);
-    const historicalDailyAverage = transactions.reduce((sum, t) => sum + t.amount, 0) / totalDurationDays;
+    const historicalDailyAverage = transactions.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0) / totalDurationDays;
     const recentDailyAverage = recentTotal / 7;
 
-    if (recentDailyAverage > historicalDailyAverage * 1.5) {
+    if (historicalDailyAverage > 0 && recentDailyAverage > historicalDailyAverage * 1.5) {
         const percentIncrease = Math.round(((recentDailyAverage - historicalDailyAverage) / historicalDailyAverage) * 100);
         insights.push({
             text: `High spending velocity detected. Your spending over the last 7 days is ${percentIncrease}% higher than your historical average.`,
             type: 'critical'
         });
-    } else if (recentDailyAverage < historicalDailyAverage * 0.8) {
+    } else if (historicalDailyAverage > 0 && recentDailyAverage < historicalDailyAverage * 0.8) {
         insights.push({
             text: 'Excellent control. Your recent spending velocity is below your historical baseline.',
             type: 'success'
@@ -55,7 +55,7 @@ export function generateInsights(transactions, baselines) {
 
     const recurringTxs = transactions.filter((t) => t.recurring);
     if (recurringTxs.length > 0) {
-        const monthlyRecurringEstimate = recurringTxs.reduce((sum, t) => sum + t.amount, 0) / (totalDurationDays / 30);
+        const monthlyRecurringEstimate = recurringTxs.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0) / (totalDurationDays / 30);
         if (monthlyRecurringEstimate > 5000) {
             insights.push({
                 text: `Your estimated monthly recurring expenses are approximately ₹${Math.round(monthlyRecurringEstimate).toLocaleString()}.`,

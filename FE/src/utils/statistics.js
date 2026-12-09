@@ -20,6 +20,14 @@ export function calculateStandardDeviation(values, mean) {
 }
 
 export function calculateLeaveOneOutBaseline(amounts, excludeIndex, minCategorySize = 3) {
+    if (!Array.isArray(amounts) || amounts.length === 0) {
+        return {
+            count: 0,
+            mean: 0,
+            standardDeviation: 0,
+            insufficientData: true
+        };
+    }
     const others = amounts.filter((_, idx) => idx !== excludeIndex);
     if (others.length < minCategorySize - 1) {
         return {
