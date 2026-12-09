@@ -74,6 +74,10 @@ export default function TransactionModal() {
         }
 
         const trimmedMerchant = merchant.trim();
+        if (!trimmedMerchant) {
+            showToast('Please enter a merchant or description.', 'danger');
+            return;
+        }
         const trimmedNotes = notes.trim();
         const payload = {
             merchant: trimmedMerchant,
@@ -124,9 +128,9 @@ export default function TransactionModal() {
                 if (e.target === e.currentTarget) closeTxModal();
             }}
         >
-            <div className="modal" role="dialog" aria-modal="true">
+            <div className="modal" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
                 <div className="modal-header">
-                    <h3 className="modal-title">{isEdit ? 'Edit Transaction' : 'Add Transaction'}</h3>
+                    <h3 id="tx-modal-title" className="modal-title">{isEdit ? 'Edit Transaction' : 'Add Transaction'}</h3>
                     <button type="button" className="close-btn" onClick={closeTxModal} aria-label="Close modal">
                         &times;
                     </button>
