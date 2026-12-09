@@ -26,9 +26,13 @@ export default function AnalyticsPage() {
             sum += catTotal;
         });
 
-        
         return { sortedCats: sorted, categoryTotals: totals, catColorMap: colors, grandTotal: sum };
     }, [baselines]);
+
+    const activeBaselineCount = sortedCats.filter((cat) => {
+        const b = baselines[cat];
+        return b && !b.insufficientData && b.count >= 3;
+    }).length;
 
     return (
         <div>
@@ -103,7 +107,12 @@ export default function AnalyticsPage() {
             </div>
 
             <div className="card">
-                <h3 style={{ marginBottom: '1.5rem' }}>Statistical Baselines Table</h3>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                    <h3 style={{ marginBottom: 0 }}>Statistical Baselines Table</h3>
+                    <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+                        {activeBaselineCount} of {sortedCats.length} categories active
+                    </span>
+                </div>
                 <div className="table-container">
                     <table>
                         <thead>

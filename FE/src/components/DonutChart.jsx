@@ -65,5 +65,15 @@ export default function DonutChart({ data }) {
         ctx.fillText(`₹${displayTotal}`, centerX, centerY);
     }, [data]);
 
-    return <canvas ref={canvasRef} width={300} height={300} />;
+    const categoryCount = Object.keys(data || {}).length;
+
+    return (
+        <canvas
+            ref={canvasRef}
+            width={300}
+            height={300}
+            role="img"
+            aria-label={`Category spending distribution donut chart across ${categoryCount} categories`}
+        />
+    );
 }

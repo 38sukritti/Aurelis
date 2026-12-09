@@ -30,7 +30,21 @@ Each contributor works on their own branch off `main` and submits changes throug
 
 ## Simran (`simrann-ux`)
 
-- **Scope:** Core workspace, CSV & transaction workflows, anomaly engine & analytics integration across `CE1/`, `CE2/`, and `FE/` (to be committed on branch `simran`).
+**Scope:** Anomaly detection · Statistical analysis · Analytics & visualizations · Backend architecture & database
+
+- **FE (React):**
+  - Anomaly & Stats Logic: `FE/src/utils/statistics.js`, `FE/src/utils/anomalyEngine.js`, `FE/src/utils/insights.js`
+  - Pages: `FE/src/pages/AnomaliesPage.jsx`, `FE/src/pages/AnalyticsPage.jsx`, `FE/src/pages/SettingsPage.jsx`
+  - Components & Charts: `FE/src/components/AnomalyDrawer.jsx`, `FE/src/components/AnomalyGauge.jsx`, `FE/src/components/DonutChart.jsx`
+  - Unit Tests: `FE/tests/anomalyEngine.test.js`
+- **CE1 (Vanilla JS):**
+  - Anomaly & Stats: `CE1/anomalies.html`, `CE1/css/anomalies.css`, `CE1/js/anomalies.js`, `CE1/js/anomalyDetector.js`, `CE1/js/anomalyEngine.js`, `CE1/js/statistics.js`, `CE1/js/insights.js`, `CE1/js/dnnSimulation.js`
+  - Analytics & Charts: `CE1/js/charts.js`
+- **CE2 (Backend Architecture & Database, plus matching copies in `CE1/backend/`):**
+  - Server & DB: `CE2/src/server.js`, `CE2/src/app.js`, `CE2/src/config/db.js`
+  - Models & Middleware: `CE2/src/models/User.js`, `CE2/src/models/Transaction.js`, `CE2/src/models/Settings.js`, `CE2/src/middleware/databaseMiddleware.js`, `CE2/src/middleware/errorMiddleware.js`
+  - Settings & Seed Data: `CE2/src/controllers/settingsController.js`, `CE2/src/routes/settingsRoutes.js`, `CE2/src/utils/demoTransactions.js`
+  - Tests: `CE2/tests/testSetup.js`, `CE2/tests/settings.test.js`
 
 ---
 

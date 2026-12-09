@@ -14,3 +14,11 @@ export async function disconnectDatabase() {
 export function isDatabaseConnected() {
     return mongoose.connection.readyState === 1;
 }
+
+export function getDatabaseStatus() {
+    return {
+        connected: mongoose.connection.readyState === 1,
+        readyState: mongoose.connection.readyState,
+        name: mongoose.connection.name || null
+    };
+}

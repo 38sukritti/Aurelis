@@ -41,5 +41,15 @@ export default function AnomalyGauge({ ratePercent = 0, status = 'NORMAL', width
         }
     }, [ratePercent, status, width, height]);
 
-    return <canvas ref={canvasRef} width={width} height={height} />;
+    const roundedRate = Math.round(Math.min(Math.max(parseFloat(ratePercent) || 0, 0), 100));
+
+    return (
+        <canvas
+            ref={canvasRef}
+            width={width}
+            height={height}
+            role="img"
+            aria-label={`Anomaly rate gauge: ${roundedRate}% (${status})`}
+        />
+    );
 }
