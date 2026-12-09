@@ -24,6 +24,21 @@ export default function AnomalyDrawer() {
     const mean = baseline.mean;
     const std = baseline.standardDeviation;
     const z = inspectedAnomaly.zScore;
+    const severityLower = (inspectedAnomaly.severity || 'normal').toLowerCase();
+    const severityClass =
+        severityLower === 'critical'
+            ? 'badge-critical'
+            : severityLower === 'high'
+                ? 'badge-high'
+                : severityLower === 'moderate'
+                    ? 'badge-moderate'
+                    : 'badge-normal';
+    const excessPercent =
+        inspectedAnomaly.deviationPercent !== undefined
+            ? inspectedAnomaly.deviationPercent
+            : mean > 0
+                ? ((amt - mean) / mean) * 100
+                : 0;
 
     return (
         <div
@@ -32,9 +47,9 @@ export default function AnomalyDrawer() {
                 if (e.target === e.currentTarget) setInspectedAnomaly(null);
             }}
         >
-            <div className="drawer" role="dialog" aria-modal="true">
+            <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="anomaly-drawer-title">
                 <div className="drawer-header">
-                    <h3 className="drawer-title">Statistical Anomaly Inspector</h3>
+                    <h3 id="anomaly-drawer-title" className="drawer-title">Statistical Anomaly Inspector</h3>
                     <button
                         type="button"
                         className="close-btn"
@@ -80,6 +95,12 @@ export default function AnomalyDrawer() {
                                         <td style={{ padding: '0.5rem 0', color: 'var(--text-secondary)' }}>Transaction Amount (x)</td>
                                         <td style={{ padding: '0.5rem 0', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(amt)}</td>
                                     </tr>
+                                    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
+                                        <td style={{ padding: '0.5rem 0', color: 'var(--text-secondary)' }}>Excess Spread</td>
+                                        <td style={{ padding: '0.5rem 0', textAlign: 'right', fontFamily: 'monospace', color: 'var(--status-warning)' }}>
+                                            {excessPercent >= 0 ? '+' : ''}{excessPercent.toFixed(0)}%
+                                        </td>
+                                    </tr>
                                     <tr>
                                         <td style={{ padding: '0.5rem 0', color: 'var(--text-primary)', fontWeight: 600 }}>Calculated Z-Score</td>
                                         <td style={{ padding: '0.5rem 0', textAlign: 'right', color: 'var(--status-danger)', fontFamily: 'monospace', fontWeight: 600, fontSize: '1.125rem' }}>
@@ -90,14 +111,14 @@ export default function AnomalyDrawer() {
                             </table>
 
                             <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.2)', borderRadius: '4px', fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--accent-primary)' }}>
-                                Z = ({amt} - {mean.toFixed(0)}) / {std.toFixed(0)} = {z.toFixed(2)}
+                                Z = ({amt} - {mean.toFixed(0)}) / {std > 0 ? std.toFixed(0) : '0'} = {z.toFixed(2)}
                             </div>
                         </div>
 
                         <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1.25rem' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Severity Classification</span>
-                                <span className="badge badge-critical" style={{ textTransform: 'uppercase' }}>
+                                <span className={`badge ${severityClass}`} style={{ textTransform: 'uppercase' }}>
                                     {inspectedAnomaly.severity}
                                 </span>
                             </div>

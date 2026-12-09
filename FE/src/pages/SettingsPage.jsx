@@ -82,8 +82,8 @@ export default function SettingsPage() {
                             <option value="3.5">3.5σ (Lenient)</option>
                             <option value="4">4.0σ (Extreme Outliers Only)</option>
                         </select>
-                        <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
-                            Controls the threshold for statistical outlier classification: |Z| &ge; threshold flags anomaly.
+                        <p aria-live="polite" style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
+                            Active threshold: <strong>{Number(settings.zScoreThreshold || 3.0).toFixed(1)}σ</strong> — |Z| &ge; threshold flags anomaly.
                         </p>
                     </div>
                 </div>

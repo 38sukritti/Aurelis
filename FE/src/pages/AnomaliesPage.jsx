@@ -45,6 +45,11 @@ export default function AnomaliesPage() {
         showToast('Anomaly acknowledged', 'info');
     };
 
+    const handleRestoreDismissed = () => {
+        setDismissedIds([]);
+        showToast('Dismissed anomalies restored', 'info');
+    };
+
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
@@ -54,7 +59,12 @@ export default function AnomaliesPage() {
                         Statistical outlier inspection: Flagged charges deviating beyond your personal category threshold.
                     </p>
                 </div>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    {dismissedIds.length > 0 && (
+                        <button type="button" className="btn" onClick={handleRestoreDismissed}>
+                            Restore Dismissed ({dismissedIds.length})
+                        </button>
+                    )}
                     <Link
                         to="/learning"
                         className="btn"
@@ -77,6 +87,7 @@ export default function AnomaliesPage() {
                 <button
                     type="button"
                     className="btn"
+                    aria-pressed={severityFilter === 'ALL'}
                     style={{
                         padding: '0.35rem 0.85rem',
                         fontSize: '0.75rem',
@@ -93,6 +104,7 @@ export default function AnomaliesPage() {
                 <button
                     type="button"
                     className="btn"
+                    aria-pressed={severityFilter === 'CRITICAL'}
                     style={{
                         padding: '0.35rem 0.85rem',
                         fontSize: '0.75rem',
@@ -114,6 +126,7 @@ export default function AnomaliesPage() {
                 <button
                     type="button"
                     className="btn"
+                    aria-pressed={severityFilter === 'HIGH'}
                     style={{
                         padding: '0.35rem 0.85rem',
                         fontSize: '0.75rem',
@@ -135,6 +148,7 @@ export default function AnomaliesPage() {
                 <button
                     type="button"
                     className="btn"
+                    aria-pressed={severityFilter === 'MODERATE'}
                     style={{
                         padding: '0.35rem 0.85rem',
                         fontSize: '0.75rem',
