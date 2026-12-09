@@ -18,7 +18,8 @@ export default function LandingPage() {
 
     const simulation = useMemo(() => {
         const category = SANDBOX_CATEGORIES.find((c) => c.key === selectedCategory) || SANDBOX_CATEGORIES[0];
-        const amount = parseFloat(testAmount) || 0;
+        const parsedAmount = parseFloat(testAmount);
+        const amount = Number.isFinite(parsedAmount) && parsedAmount >= 0 ? parsedAmount : 0;
         const z = (amount - category.mean) / category.std;
         const absZ = Math.abs(z);
 
@@ -286,6 +287,7 @@ export default function LandingPage() {
                                     type="range"
                                     id="sim-threshold"
                                     className="calc-slider"
+                                    aria-label="Sensitivity threshold in standard deviations"
                                     min="2.0"
                                     max="4.0"
                                     step="0.1"
