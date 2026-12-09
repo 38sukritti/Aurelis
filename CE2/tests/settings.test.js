@@ -31,13 +31,39 @@ describe('Settings', () => {
     });
 
     it('rejects values outside 2.0 - 4.0 and non-numbers', async () => {
-        for (const value of [1.9, 4.1, 'high', null, true, '']) {
+        for (const value of [1.9, 4.1, 'high', null, true, '', '   ', Infinity, NaN]) {
             const response = await request(app).put('/api/settings').set(authHeader(alice.token)).send({ zScoreThreshold: value });
             assert.equal(response.status, 400, `expected 400 for ${JSON.stringify(value)}`);
         }
 
+        const emptyBody = await request(app).put('/api/settings').set(authHeader(alice.token)).send({});
+        assert.equal(emptyBody.status, 400);
+
+        const arrayBody = await request(app).put('/api/settings').set(authHeader(alice.token)).send([3.0]);
+        assert.equal(arrayBody.status, 400);
+
         const current = await request(app).get('/api/settings').set(authHeader(alice.token));
         assert.equal(current.body.data.zScoreThreshold, 2.5);
+    });
+
+    it('accepts inclusive boundary thresholds 2.0 and 4.0', async () => {
+        const minRes = await request(app).put('/api/settings').set(authHeader(alice.token)).send({ zScoreThreshold: 2.0 });
+        assert.equal(minRes.status, 200);
+        assert.equal(minRes.body.data.zScoreThreshold, 2.0);
+
+        const maxRes = await request(app).put('/api/settings').set(authHeader(alice.token)).send({ zScoreThreshold: 4.0 });
+        assert.equal(maxRes.status, 200);
+        assert.equal(maxRes.body.data.zScoreThreshold, 4.0);
+
+        await request(app).put('/api/settings').set(authHeader(alice.token)).send({ zScoreThreshold: 2.5 });
+    });
+
+    it('reports health status with database connectivity', async () => {
+        const health = await request(app).get('/api/health');
+        assert.equal(health.status, 200);
+        assert.equal(health.body.status, 'ok');
+        assert.equal(health.body.database, 'connected');
+        assert.ok(typeof health.body.uptimeSeconds === 'number');
     });
 
     it('keeps each user\'s settings separate', async () => {
