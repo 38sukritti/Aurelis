@@ -2,6 +2,10 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 
+/**
+ * Verifies the Bearer JWT from the Authorization header, validates the subject ObjectId,
+ * and attaches the authenticated user document to req.user.
+ */
 export async function requireAuth(req, res, next) {
     const [scheme, token] = (req.headers.authorization || '').split(' ');
 
