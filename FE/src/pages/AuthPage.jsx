@@ -27,6 +27,12 @@ export default function AuthPage() {
         }
     }, [user, navigate]);
 
+    const switchTab = (tab) => {
+        setActiveTab(tab);
+        setLoginErrors({});
+        setRegErrors({});
+    };
+
     const handleLoginSubmit = async (e) => {
         e.preventDefault();
         const errors = {};
@@ -132,7 +138,7 @@ export default function AuthPage() {
                             className={`auth-tab${activeTab === 'login' ? ' tab-active' : ''}`}
                             role="tab"
                             aria-selected={activeTab === 'login'}
-                            onClick={() => setActiveTab('login')}
+                            onClick={() => switchTab('login')}
                         >
                             Sign In
                         </button>
@@ -141,7 +147,7 @@ export default function AuthPage() {
                             className={`auth-tab${activeTab === 'register' ? ' tab-active' : ''}`}
                             role="tab"
                             aria-selected={activeTab === 'register'}
-                            onClick={() => setActiveTab('register')}
+                            onClick={() => switchTab('register')}
                         >
                             Create Account
                         </button>
@@ -166,7 +172,7 @@ export default function AuthPage() {
                                             setLoginErrors((prev) => ({ ...prev, email: '' }));
                                         }}
                                     />
-                                    {loginErrors.email && <span className="form-error">{loginErrors.email}</span>}
+                                    {loginErrors.email && <span className="form-error" aria-live="polite">{loginErrors.email}</span>}
                                 </div>
 
                                 <div className="form-group">
@@ -185,7 +191,7 @@ export default function AuthPage() {
                                             setLoginErrors((prev) => ({ ...prev, password: '' }));
                                         }}
                                     />
-                                    {loginErrors.password && <span className="form-error">{loginErrors.password}</span>}
+                                    {loginErrors.password && <span className="form-error" aria-live="polite">{loginErrors.password}</span>}
                                 </div>
 
                                 <button type="submit" className="auth-submit" disabled={loading}>
@@ -198,7 +204,7 @@ export default function AuthPage() {
 
                             <p className="auth-footer-note">
                                 Don&apos;t have an account?{' '}
-                                <button type="button" className="auth-footer-link" onClick={() => setActiveTab('register')}>
+                                <button type="button" className="auth-footer-link" onClick={() => switchTab('register')}>
                                     Create one now
                                 </button>
                             </p>
@@ -222,7 +228,7 @@ export default function AuthPage() {
                                             setRegErrors((prev) => ({ ...prev, name: '' }));
                                         }}
                                     />
-                                    {regErrors.name && <span className="form-error">{regErrors.name}</span>}
+                                    {regErrors.name && <span className="form-error" aria-live="polite">{regErrors.name}</span>}
                                 </div>
 
                                 <div className="form-group">
@@ -241,7 +247,7 @@ export default function AuthPage() {
                                             setRegErrors((prev) => ({ ...prev, email: '' }));
                                         }}
                                     />
-                                    {regErrors.email && <span className="form-error">{regErrors.email}</span>}
+                                    {regErrors.email && <span className="form-error" aria-live="polite">{regErrors.email}</span>}
                                 </div>
 
                                 <div className="form-group">
@@ -260,7 +266,7 @@ export default function AuthPage() {
                                             setRegErrors((prev) => ({ ...prev, password: '' }));
                                         }}
                                     />
-                                    {regErrors.password && <span className="form-error">{regErrors.password}</span>}
+                                    {regErrors.password && <span className="form-error" aria-live="polite">{regErrors.password}</span>}
                                 </div>
 
                                 <div className="form-group">
@@ -279,7 +285,7 @@ export default function AuthPage() {
                                             setRegErrors((prev) => ({ ...prev, confirm: '' }));
                                         }}
                                     />
-                                    {regErrors.confirm && <span className="form-error">{regErrors.confirm}</span>}
+                                    {regErrors.confirm && <span className="form-error" aria-live="polite">{regErrors.confirm}</span>}
                                 </div>
 
                                 <button type="submit" className="auth-submit" disabled={loading}>
@@ -289,7 +295,7 @@ export default function AuthPage() {
 
                             <p className="auth-footer-note">
                                 Already have an account?{' '}
-                                <button type="button" className="auth-footer-link" onClick={() => setActiveTab('login')}>
+                                <button type="button" className="auth-footer-link" onClick={() => switchTab('login')}>
                                     Sign in here
                                 </button>
                             </p>
