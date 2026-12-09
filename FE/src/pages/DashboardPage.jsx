@@ -10,6 +10,7 @@ export default function DashboardPage() {
         transactions,
         settings,
         analysis,
+        loadingData,
         openAddModal,
         openEditModal,
         setImportModalOpen,
@@ -106,7 +107,7 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {totalTransactions === 0 && (
+            {!loadingData && totalTransactions === 0 && (
                 <div
                     className="card"
                     style={{
@@ -286,7 +287,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="table-container">
-                    <table>
+                    <table aria-label="Recent transactions">
                         <thead>
                             <tr>
                                 <th>Date</th>

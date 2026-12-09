@@ -51,7 +51,7 @@ export default function SidebarLayout() {
             )}
 
             <div className="app-container">
-                <aside className="sidebar">
+                <aside className="sidebar" aria-label="Primary sidebar">
                     <div className="sidebar-header">
                         <h2 className="logo">
                             <Link to="/" style={{ color: 'inherit', textDecoration: 'none' }}>
@@ -61,7 +61,7 @@ export default function SidebarLayout() {
                         <span className="logo-sub">Financial Intelligence</span>
                     </div>
 
-                    <nav className="sidebar-nav">
+                    <nav className="sidebar-nav" aria-label="Workspace navigation">
                         <div className="nav-section">
                             <span className="nav-section-title">OVERVIEW</span>
                             <NavLink to="/dashboard" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
@@ -160,7 +160,7 @@ export default function SidebarLayout() {
                             <Link to="/" className="btn" style={{ fontSize: '0.8125rem' }}>
                                 About
                             </Link>
-                            <div className="avatar-placeholder">{initials}</div>
+                            <div className="avatar-placeholder" title={user.name || 'User'}>{initials}</div>
                         </div>
                     </header>
 

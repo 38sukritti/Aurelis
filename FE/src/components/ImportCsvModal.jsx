@@ -30,6 +30,10 @@ export default function ImportCsvModal() {
 
     if (!importModalOpen) return null;
 
+    const previewSummary = csvText.trim()
+        ? parseCSVText(csvText, user?.email || 'demo@aurelis.io')
+        : null;
+
     const handleFileChange = (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -42,6 +46,7 @@ export default function ImportCsvModal() {
             showToast('Error reading file. Please try again.', 'danger');
         };
         reader.readAsText(file);
+        e.target.value = '';
     };
 
     const handleImport = async () => {
@@ -86,9 +91,9 @@ export default function ImportCsvModal() {
                 if (e.target === e.currentTarget) setImportModalOpen(false);
             }}
         >
-            <div className="modal" role="dialog" aria-modal="true">
+            <div className="modal" role="dialog" aria-modal="true" aria-labelledby="import-csv-modal-title">
                 <div className="modal-header">
-                    <h3 className="modal-title">Import CSV Data</h3>
+                    <h3 id="import-csv-modal-title" className="modal-title">Import CSV Data</h3>
                     <button
                         type="button"
                         className="close-btn"
@@ -123,6 +128,13 @@ export default function ImportCsvModal() {
                             onChange={(e) => setCsvText(e.target.value)}
                             placeholder={'Transaction_ID,Date,Amount,Category,Merchant,Payment_Method\nTXN01,2026-01-01,150.00,Food,Local Diner,UPI'}
                         />
+                        {previewSummary && (
+                            <div style={{ marginTop: '0.5rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                                {previewSummary.valid.length > 0
+                                    ? `Ready to import ${previewSummary.valid.length} valid row(s)${previewSummary.invalidCount > 0 ? ` (${previewSummary.invalidCount} invalid skipped)` : ''}.`
+                                    : previewSummary.errors?.[0] || 'No valid rows detected.'}
+                            </div>
+                        )}
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>

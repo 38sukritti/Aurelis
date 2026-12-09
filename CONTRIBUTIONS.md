@@ -48,6 +48,19 @@ Each contributor works on their own branch off `main` and submits changes throug
 
 ---
 
-## Harshita (`Harshita Malhotra`)
+## Harshita (`harshitamalhotra195`)
 
-- **Scope:** Design system, dashboard & anomaly UI layouts, settings & route validation across `CE1/`, `CE2/`, and `FE/` (to be committed on branch `harshita`).
+**Scope:** Dashboard · Transactions · Transaction management UI
+
+- **FE (React):**
+  - Pages: `FE/src/pages/DashboardPage.jsx`, `FE/src/pages/TransactionsPage.jsx`, `FE/src/pages/LearningPage.jsx`
+  - Components & Modals: `FE/src/components/SidebarLayout.jsx`, `FE/src/components/TransactionModal.jsx`, `FE/src/components/ImportCsvModal.jsx`, `FE/src/components/VideoModal.jsx`
+  - Helpers & Notifications: `FE/src/context/ToastContext.jsx`, `FE/src/utils/csv.js`, `FE/src/utils/format.js`
+  - Styles: `FE/src/styles/base.css`, `FE/src/styles/components.css`, `FE/src/styles/responsive.css`
+- **CE1 (Vanilla JS):**
+  - HTML & Docs: `CE1/dashboard.html`, `CE1/app.html`, `CE1/README.md`
+  - CSS: `CE1/css/style.css`, `CE1/css/components.css`, `CE1/css/dashboard.css`, `CE1/css/responsive.css`
+  - JS: `CE1/js/dashboard.js`, `CE1/js/router.js`, `CE1/js/ui.js`, `CE1/js/utils.js`, `CE1/js/transactions.js`, `CE1/js/csv.js`, `CE1/js/data.js`
+- **CE2 (Transaction APIs & CSV Tests, plus matching copies in `CE1/backend/`):**
+  - Transaction Routes & Validation: `CE2/src/controllers/transactionController.js`, `CE2/src/routes/transactionRoutes.js`, `CE2/src/utils/transactionInput.js`
+  - Tests: `CE2/tests/transactions.test.js`, `CE2/tests/csv.test.js`
