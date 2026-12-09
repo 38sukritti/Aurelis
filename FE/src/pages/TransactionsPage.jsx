@@ -50,8 +50,21 @@ export default function TransactionsPage() {
     }, [decorated, search, categoryFilter, typeFilter, statusFilter]);
 
     const totalAllSpend = transactions.reduce((acc, t) => acc + (parseFloat(t.amount) || 0), 0);
+    const totalFilteredSpend = filtered.reduce((acc, t) => acc + (parseFloat(t.amount) || 0), 0);
     const anomalyCount = decorated.filter((t) => t.isAnomaly).length;
     const recurringCount = transactions.filter((t) => t.recurring).length;
+    const hasActiveFilters =
+        Boolean(search.trim()) ||
+        categoryFilter !== 'ALL' ||
+        typeFilter !== 'ALL' ||
+        statusFilter !== 'ALL';
+
+    const clearFilters = () => {
+        setSearch('');
+        setCategoryFilter('ALL');
+        setTypeFilter('ALL');
+        setStatusFilter('ALL');
+    };
 
     const handleDelete = async (id) => {
         const confirmed = window.confirm(
@@ -107,7 +120,7 @@ export default function TransactionsPage() {
                         Total Spent
                     </div>
                     <div style={{ fontSize: '1.5rem', fontWeight: 600, marginTop: '0.25rem', color: 'var(--accent-primary)' }}>
-                        {formatCurrency(totalAllSpend)}
+                        {formatCurrency(hasActiveFilters ? totalFilteredSpend : totalAllSpend)}
                     </div>
                 </div>
                 <div className="card" style={{ padding: '1rem' }}>
@@ -159,6 +172,14 @@ export default function TransactionsPage() {
                         <option value="ANOMALY">Anomalies Only</option>
                     </select>
                 </div>
+                {hasActiveFilters && (
+                    <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+                        <span>Showing {filtered.length} of {transactions.length} transactions</span>
+                        <button type="button" className="btn" style={{ padding: '0.25rem 0.65rem', fontSize: '0.75rem' }} onClick={clearFilters}>
+                            Clear Filters
+                        </button>
+                    </div>
+                )}
             </div>
 
             <div className="table-container">

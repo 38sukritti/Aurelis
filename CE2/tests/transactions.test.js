@@ -85,6 +85,22 @@ describe('Transactions', () => {
         assert.ok(firstPage.body.pagination.total >= 2);
     });
 
+    it('supports date range filters and rejects invalid date queries', async () => {
+        await createFor(alice, { ...sampleTransaction, date: '2026-07-01', amount: 110 });
+        await createFor(alice, { ...sampleTransaction, date: '2026-09-01', amount: 120 });
+
+        const ranged = await request(app)
+            .get('/api/transactions?from=2026-08-01&to=2026-08-31')
+            .set(authHeader(alice.token));
+        assert.equal(ranged.status, 200);
+        assert.ok(ranged.body.data.every((tx) => tx.date >= '2026-08-01' && tx.date <= '2026-08-31'));
+
+        const invalidDate = await request(app)
+            .get('/api/transactions?from=2026-99-99')
+            .set(authHeader(alice.token));
+        assert.equal(invalidDate.status, 400);
+    });
+
     it('gets, updates and deletes an owned transaction', async () => {
         const created = await createFor(alice);
         const id = created.body.data.id;
