@@ -8,7 +8,7 @@ import transactionRoutes from './routes/transactionRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import { requireDatabase } from './middleware/databaseMiddleware.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
-import { isDatabaseConnected } from './config/db.js';
+import { getDatabaseStatus } from './config/db.js';
 
 const FRONTEND_DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../FE/dist');
 const LOCALHOST_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -72,10 +72,11 @@ export function createApp() {
     app.use(express.json({ limit: '2mb' }));
 
     app.get('/api/health', (req, res) => {
-        const databaseConnected = isDatabaseConnected();
-        res.status(databaseConnected ? 200 : 503).json({
-            status: databaseConnected ? 'ok' : 'error',
-            database: databaseConnected ? 'connected' : 'disconnected',
+        const dbStatus = getDatabaseStatus();
+        res.status(dbStatus.connected ? 200 : 503).json({
+            status: dbStatus.connected ? 'ok' : 'error',
+            database: dbStatus.connected ? 'connected' : 'disconnected',
+            databaseName: dbStatus.name,
             uptimeSeconds: Math.round(process.uptime())
         });
     });

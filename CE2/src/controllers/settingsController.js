@@ -14,11 +14,18 @@ export async function getSettings(req, res) {
 }
 
 export async function updateSettings(req, res) {
-    const rawThreshold = req.body?.zScoreThreshold;
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+        return res.status(400).json({
+            success: false,
+            message: 'Settings payload must be a JSON object.'
+        });
+    }
+
+    const rawThreshold = req.body.zScoreThreshold;
     const threshold = Number(rawThreshold);
 
     const isNumber = (typeof rawThreshold === 'number' || typeof rawThreshold === 'string')
-        && rawThreshold !== ''
+        && String(rawThreshold).trim() !== ''
         && Number.isFinite(threshold);
 
     if (!isNumber || threshold < MIN_THRESHOLD || threshold > MAX_THRESHOLD) {
@@ -28,9 +35,10 @@ export async function updateSettings(req, res) {
         });
     }
 
+    const normalizedThreshold = Math.round(threshold * 10) / 10;
     const settings = await findOrCreateSettings(req.user._id);
-    settings.zScoreThreshold = threshold;
+    settings.zScoreThreshold = normalizedThreshold;
     await settings.save();
 
-    res.json({ success: true, message: `Threshold updated to ${threshold}σ.`, data: settings });
+    res.json({ success: true, message: `Threshold updated to ${normalizedThreshold}σ.`, data: settings });
 }
