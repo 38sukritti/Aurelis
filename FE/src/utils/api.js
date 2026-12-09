@@ -56,6 +56,10 @@ export function clearStoredSession() {
     localStorage.removeItem(LEGACY_USER_KEY);
 }
 
+/**
+ * Sends a JSON API request to the CE2 backend, attaching the stored Bearer JWT if present.
+ * Throws ApiError with HTTP status and optional field errors on network or non-2xx responses.
+ */
 export async function apiRequest(path, { method = 'GET', body } = {}) {
     const headers = { Accept: 'application/json' };
     const token = getStoredToken();
@@ -81,7 +85,10 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
     }
 
     if (!response.ok) {
-        const message = (data && data.message) || `Request failed (${response.status}).`;
+        const message =
+            data && typeof data.message === 'string' && data.message
+                ? data.message
+                : `Request failed (${response.status}).`;
         throw new ApiError(message, response.status, data && data.errors);
     }
 
