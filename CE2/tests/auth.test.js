@@ -73,10 +73,30 @@ describe('Authentication', () => {
         assert.equal(response.status, 401);
     });
 
+    it('rejects requests with non-Bearer authorization headers', async () => {
+        const response = await request(app).get('/api/auth/me').set({ Authorization: 'Basic dXNlcjpwYXNz' });
+        assert.equal(response.status, 401);
+    });
+
     it('rejects a token signed with a different secret', async () => {
         const forged = jwt.sign({ sub: '64b7f9f1f1f1f1f1f1f1f1f1' }, 'some-other-secret');
         const response = await request(app).get('/api/auth/me').set(authHeader(forged));
         assert.equal(response.status, 401);
+    });
+
+    it('rejects a token with a malformed user subject id', async () => {
+        const malformed = jwt.sign({ sub: 'not-an-object-id' }, process.env.JWT_SECRET);
+        const response = await request(app).get('/api/auth/me').set(authHeader(malformed));
+        assert.equal(response.status, 401);
+    });
+
+    it('rejects a token for a deleted user account', async () => {
+        const { token, user } = await registerUser(app, { email: 'deleted@example.com' });
+        await User.deleteOne({ _id: user.id });
+
+        const response = await request(app).get('/api/auth/me').set(authHeader(token));
+        assert.equal(response.status, 401);
+        assert.match(response.body.message, /no longer exists/i);
     });
 
     it('rejects an expired token', async () => {
@@ -86,6 +106,22 @@ describe('Authentication', () => {
 
         assert.equal(response.status, 401);
         assert.match(response.body.message, /expired/);
+    });
+
+    it('returns 403 for demo login when ENABLE_DEMO_LOGIN is false', async () => {
+        const previous = process.env.ENABLE_DEMO_LOGIN;
+        process.env.ENABLE_DEMO_LOGIN = 'false';
+        try {
+            const response = await request(app).post('/api/auth/demo');
+            assert.equal(response.status, 403);
+            assert.equal(response.body.success, false);
+        } finally {
+            if (previous === undefined) {
+                delete process.env.ENABLE_DEMO_LOGIN;
+            } else {
+                process.env.ENABLE_DEMO_LOGIN = previous;
+            }
+        }
     });
 
     it('demo login seeds sample data once and does not allow registering the demo email', async () => {
