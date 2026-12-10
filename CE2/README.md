@@ -1,10 +1,10 @@
-# AURELIS Backend (Phase 2)
+# AURELIS Backend (`CE2`)
 
 REST API for **AURELIS — Recurring Expense Anomaly Detector**.
 Built with **Node.js, Express 5, MongoDB Atlas and Mongoose**, following an MVC structure.
 
 ```
-Browser (existing HTML/CSS/JS)  →  Express REST API  →  Mongoose  →  MongoDB Atlas
+React Frontend (FE/) / Client  →  Express REST API (CE2/)  →  Mongoose  →  MongoDB Atlas
 ```
 
 The browser never connects to MongoDB directly and never sees the database password or the JWT secret.
@@ -16,7 +16,7 @@ The browser never connects to MongoDB directly and never sees the database passw
 Requirements: **Node.js 20+** and a MongoDB Atlas cluster (the free M0 tier is enough).
 
 ```bash
-cd backend
+cd CE2
 npm install
 cp .env.example .env        # then edit .env, see section 2
 npm run dev                 # restarts automatically when files change (nodemon)
@@ -29,7 +29,7 @@ MongoDB connected: <cluster-host>/aurelis
 AURELIS API ready on http://localhost:5050 (development)
 ```
 
-Open **http://localhost:5050**. The backend also serves the existing frontend (`index.html`, `login.html`, `dashboard.html`, `css/`, `js/`), so the whole app runs from one command.
+Open **http://localhost:5050**. When `SERVE_FRONTEND=true` and `FE/dist/` has been built (`cd FE && npm run build`), the backend serves the React frontend (`FE/dist/`). When `SERVE_FRONTEND=false` (recommended when deploying frontend and backend separately), `GET /` returns `{"success":true,"name":"AURELIS API","status":"running"}`.
 
 > The default port is **5050**, not 5000. On macOS, port 5000 is used by *AirPlay Receiver*.
 
@@ -47,9 +47,9 @@ Copy `.env.example` to `.env`. The real `.env` is git-ignored and must never be 
 | `JWT_SECRET` | **yes** | 96 random hex characters | Signs login tokens. Must be at least 32 characters in production. |
 | `PORT` | no | `5050` | Port to listen on. Render sets this itself. |
 | `JWT_EXPIRES_IN` | no | `7d` | How long a login lasts. |
-| `CLIENT_URL` | production only | `https://aurelis.netlify.app` | Comma-separated list of frontend origins allowed by CORS. Not needed if the backend serves the frontend. |
+| `CLIENT_URL` | production (split deploy) | `https://aurelis-1-sizo.onrender.com` | Comma-separated list of frontend origins allowed by CORS (no trailing `/`). Required when the frontend is hosted separately from this backend. |
 | `NODE_ENV` | no | `development` | Use `production` on Render. |
-| `SERVE_FRONTEND` | no | `true` | Also serve the HTML/CSS/JS frontend from this server. |
+| `SERVE_FRONTEND` | no | `true` | Set to `false` when deploying `FE` separately as a Static Site; `true` serves `../FE/dist` if built. |
 | `ENABLE_DEMO_LOGIN` | no | `true` | Enables the "Sign In as Demo User" button. |
 
 Generate a JWT secret:
@@ -74,7 +74,7 @@ The `users`, `transactions` and `settings` collections are created automatically
 ## 3. Folder structure
 
 ```
-backend/
+CE2/
 ├── src/
 │   ├── config/
 │   │   └── db.js                    MongoDB connection (connect, disconnect, status)
@@ -135,7 +135,7 @@ MongoDB Atlas    document saved → JSON response 201 → frontend updates the U
 - **Controllers** contain the request logic: validate input, check ownership, call the model, send the response.
 - **Routes** only map URLs to controllers and attach middleware. There are no database queries in them.
 - **Middleware** handles cross-cutting work: authentication, database availability and error formatting.
-- **The View** is the existing frontend. It is unchanged and talks to the API through `js/api.js` and `js/storage.js`.
+- **The View** is the React frontend in `FE/`, which talks to the API through `FE/src/utils/api.js` and `FE/src/context/WorkspaceContext.jsx` (and `CE1/` contains the original vanilla JS frontend).
 
 ---
 
@@ -185,7 +185,7 @@ Phase 1 also wrote `behavioralIntelligence`, `experimentalModel` and `showConfid
 
 ## 6. API reference
 
-Base URL: `http://localhost:5050/api` locally, `https://<your-service>.onrender.com/api` on Render.
+Base URL: `http://localhost:5050/api` locally, `https://aurelis-p3ah.onrender.com/api` on Render.
 
 Protected endpoints need the header `Authorization: Bearer <token>`.
 
@@ -259,7 +259,7 @@ Filtering by **anomaly status** is not done by the API. Anomaly detection is the
 
 #### CSV import
 
-The browser reads the CSV file with the existing `js/csv.js` parser, so all the column names it already supports keep working. It then sends the rows as JSON:
+The browser reads the CSV file with `FE/src/utils/csv.js` (or `CE1/js/csv.js`), so all supported column aliases keep working. It then sends the rows as JSON:
 
 ```json
 {
@@ -295,7 +295,7 @@ The browser reads the CSV file with the existing `js/csv.js` parser, so all the 
 - **CORS:** in production, only origins listed in `CLIENT_URL` (and the server's own origin) are allowed. In development, localhost and `file://` pages are allowed too.
 - Errors return safe messages, never stack traces. `.env` is git-ignored and `JWT_SECRET` has no hard-coded fallback.
 - The server refuses to start if `MONGODB_URI` or `JWT_SECRET` is missing, or if MongoDB cannot be reached. If MongoDB drops later, API requests get **503** instead of a false success.
-- When the backend serves the frontend, it only exposes the five HTML pages plus `css/` and `js/`, never the `backend/` folder.
+- When the backend serves the built React frontend (`SERVE_FRONTEND=true` and `FE/dist/` exists), it only exposes static assets in `FE/dist/`, never the `CE2/` source folder.
 
 ### Why a bearer token instead of a cookie
 
@@ -313,18 +313,18 @@ npm test
 
 The tests use **node:test + Supertest** against an **in-memory MongoDB** (`mongodb-memory-server`), so no Atlas credentials are needed. The first run downloads a MongoDB binary (~100 MB) into `node_modules/.cache`.
 
-What is covered (35 tests):
+What is covered (42 tests):
 
-- **Auth:** register, password stored only as a bcrypt hash, duplicate email (409, case-insensitive), invalid input, login, wrong password, missing / forged / expired token, `/me`, demo login seeding only once, demo email reserved.
-- **Transactions:** create (frontend shape), client `userId` ignored, invalid data rejected, list scoped to the user, category filter + pagination, get/update/delete, cross-user read/edit/delete → 404, malformed ID, auth required, **persistence after a server restart**, **database down → 503 rather than a false success** (and health → 503), clear-all keeps other users' data, demo loader replaces only demo rows.
-- **Settings:** default 3.0, update, out-of-range / non-number rejected, users isolated, persistence after restart, auth required.
-- **CSV:** import assigns the logged-in user even if rows claim another, re-import skips duplicates, rows without IDs deduped, mixed valid/invalid rows, all-invalid / malformed JSON rejected, export contains only the user's rows and escapes quotes and commas.
+- **Auth (14 tests):** register, password stored only as a bcrypt hash, duplicate email (409, case-insensitive), invalid input, login, wrong password, missing / non-Bearer / forged / malformed-subject / deleted-user / expired token, `/me`, demo login seeding only once, `ENABLE_DEMO_LOGIN=false` returning 403, demo email reserved.
+- **Transactions (14 tests):** create (frontend shape), client `userId` ignored, invalid data rejected, list scoped to the user, category filter + pagination, date range filtering and invalid date query rejection, get/update/delete, cross-user read/edit/delete → 404, malformed ID, auth required, **persistence after a server restart**, **database down → 503 rather than a false success**, clear-all keeps other users' data, demo loader replaces only demo rows.
+- **Settings & Health (8 tests):** default 3.0, update, out-of-range / non-number rejected, inclusive 2.0 and 4.0 boundaries accepted, `/api/health` database status reporting, users isolated, persistence after restart, auth required.
+- **CSV (6 tests):** import assigns the logged-in user even if rows claim another, re-import skips duplicates, rows without IDs deduped, mixed valid/invalid rows, all-invalid / malformed JSON rejected, export contains only the user's rows and escapes quotes and commas.
 
 ---
 
 ## 9. Testing with Postman
 
-1. In Postman: **Import** → select the three files in `backend/postman/`:
+1. In Postman: **Import** → select the three files in `CE2/postman/`:
    - `AURELIS.postman_collection.json`
    - `AURELIS-Local.postman_environment.json` (`baseUrl = http://localhost:5050/api`)
    - `AURELIS-Render.postman_environment.json` (edit `baseUrl` to your Render URL)
@@ -344,32 +344,49 @@ The collection uses the bearer token at collection level. Requests that must wor
 
 ## 10. Deploying to Render
 
-1. Push the repository to GitHub (the backend lives in `backend/` in the same repo).
-2. On <https://render.com>: **New → Web Service** → connect the `Aurelis` repository.
-3. Settings:
+### Option A — Separate Backend & Frontend Services (Recommended / Current Setup)
+
+#### 1. Backend Web Service (`CE2/`) — e.g. `https://aurelis-p3ah.onrender.com`
+1. On <https://render.com>: **New → Web Service** → connect `38sukritti/Aurelis` (`main` branch).
+2. Settings:
    | Setting | Value |
    |---|---|
-   | Root Directory | `backend` |
+   | Root Directory | `CE2` |
    | Runtime | Node |
    | Build Command | `npm install` |
    | Start Command | `npm start` |
    | Health Check Path | `/api/health` |
-4. **Environment** → add:
+3. **Environment** variables:
    - `MONGODB_URI` = your Atlas connection string
-   - `JWT_SECRET` = a new long random secret (don't reuse the local one)
+   - `JWT_SECRET` = a long random secret (at least 32 characters)
    - `NODE_ENV` = `production`
-   - `CLIENT_URL` = the URL where the frontend is hosted, if it is not this Render service (e.g. `https://38sukritti.github.io`)
-5. In Atlas **Network Access**, allow `0.0.0.0/0` so Render can connect.
-6. Deploy, then check:
-   - `https://<service>.onrender.com/api/health` → `{"status":"ok","database":"connected"}`
-   - Run the Postman collection with the **AURELIS - Render** environment.
+   - `SERVE_FRONTEND` = `false`
+   - `ENABLE_DEMO_LOGIN` = `true`
+   - `CLIENT_URL` = your frontend origin, e.g. `https://aurelis-1-sizo.onrender.com` *(no trailing `/`)*
+4. In MongoDB Atlas **Network Access**, allow `0.0.0.0/0` so Render can connect.
+5. Verify:
+   - `https://aurelis-p3ah.onrender.com/` → `{"success":true,"name":"AURELIS API","status":"running"}`
+   - `https://aurelis-p3ah.onrender.com/api/health` → `{"status":"ok","database":"connected",...}`
 
-### Connecting the frontend
+#### 2. Frontend Static Site (`FE/`) — e.g. `https://aurelis-1-sizo.onrender.com`
+1. On Render: **New → Static Site** → connect `38sukritti/Aurelis` (`main` branch).
+2. Settings:
+   | Setting | Value |
+   |---|---|
+   | Root Directory | `FE` |
+   | Build Command | `npm install --include=dev && npm run build` |
+   | Publish Directory | `dist` |
+3. **Environment** variable (set **before** building, as Vite embeds it at build time):
+   - `VITE_API_URL` = `https://aurelis-p3ah.onrender.com/api` *(must include `/api`, no trailing `/`)*
+4. **Redirects/Rewrites**:
+   - Source: `/*` → Destination: `/index.html` → Action: `Rewrite` (so client-side routes like `/login` and `/dashboard` work on page refresh).
 
-- **Option A (simplest): let Render serve the frontend too.** `SERVE_FRONTEND` is on by default, so `https://<service>.onrender.com/` opens the app and `js/api.js` automatically uses the same origin (`/api`). Nothing to configure.
-- **Option B: the frontend stays on its own hosting** (GitHub Pages, Netlify, …). In `js/api.js` set
-  `const DEPLOYED_API_URL = 'https://<service>.onrender.com/api';`
-  and add that frontend's origin to `CLIENT_URL` on Render.
+### Option B — Single Render Web Service (Backend + Built Frontend Together)
+If serving both from one Render URL instead:
+- Leave **Root Directory** blank (repo root)
+- **Build Command:** `npm --prefix CE2 install && npm --prefix FE install --include=dev && npm --prefix FE run build`
+- **Start Command:** `npm --prefix CE2 start`
+- Set `SERVE_FRONTEND=true` (and omit `VITE_API_URL` so `FE` uses same-origin `/api`).
 
 Render's free tier sleeps after ~15 minutes without traffic, so the first request afterwards can take 30–60 seconds. Open `/api/health` a minute before a presentation.
 

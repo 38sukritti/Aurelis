@@ -4,6 +4,14 @@ A personal financial intelligence platform that builds a per-category spending b
 
 ---
 
+## Live Deployments
+
+- **Frontend (React Static Site):** https://aurelis-1-sizo.onrender.com
+- **Backend API (`CE2` Web Service):** https://aurelis-p3ah.onrender.com
+- **API Health Check:** https://aurelis-p3ah.onrender.com/api/health
+
+---
+
 ## Repository Structure
 
 ```text
@@ -32,12 +40,14 @@ Aurelis/
   - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/demo`, `GET /api/auth/me`
   - `GET/POST/DELETE /api/transactions`, `GET/PUT/DELETE /api/transactions/:id`, `POST /api/transactions/import`, `POST /api/transactions/demo`, `GET /api/transactions/export`
   - `GET/PUT /api/settings`
-- Includes Postman collection/environments in `CE2/postman/` and automated `node:test` + Supertest suite in `CE2/tests/`.
+- Includes Postman collection/environments in `CE2/postman/` and **42 automated tests** (`node:test` + Supertest) in `CE2/tests/`.
 - Details: [`CE2/README.md`](CE2/README.md)
 
 ### 3. `FE/` — React Frontend
 - Complete React 18 + React Router + Vite conversion of the `CE1` frontend (`FE/src/pages/`, `FE/src/components/`, `FE/src/context/`, `FE/src/utils/`, `FE/src/styles/`).
-- Proxies `/api` requests to `http://localhost:5050` during development (`FE/vite.config.js`), and builds into `FE/dist/` for serving by `CE2`.
+- Includes **6 automated unit tests** for the statistical anomaly engine in `FE/tests/anomalyEngine.test.js`.
+- Proxies `/api` requests to `http://localhost:5050` during local development (`FE/vite.config.js`), connects to `VITE_API_URL` in split deployments, or builds into `FE/dist/` for serving by `CE2`.
+- Details: [`FE/README.md`](FE/README.md)
 
 ---
 
@@ -58,7 +68,25 @@ cd FE
 npm install
 npm run dev            # Start Vite dev server on http://localhost:5173
 npm run build          # Build production bundle into FE/dist
+node --test "tests/*.test.js"
 ```
+
+---
+
+## Separate Deployment on Render (`CE2` Backend + `FE` Frontend)
+
+1. **Backend Web Service (`CE2/`):**
+   - **Root Directory:** `CE2`
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/api/health`
+   - **Environment Variables:** `MONGODB_URI`, `JWT_SECRET` (32+ chars), `NODE_ENV=production`, `SERVE_FRONTEND=false`, `ENABLE_DEMO_LOGIN=true`, `CLIENT_URL=https://aurelis-1-sizo.onrender.com`
+2. **Frontend Static Site (`FE/`):**
+   - **Root Directory:** `FE`
+   - **Build Command:** `npm install --include=dev && npm run build`
+   - **Publish Directory:** `dist`
+   - **Environment Variable:** `VITE_API_URL=https://aurelis-p3ah.onrender.com/api`
+   - **Redirects/Rewrites:** `/*` → `/index.html` (`Rewrite`) so React Router routes work on refresh.
 
 ---
 

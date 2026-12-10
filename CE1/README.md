@@ -1,8 +1,10 @@
 # AURELIS — Recurring Expense Anomaly Detector
 
-> **Phase 2** · Vanilla JavaScript frontend · Node.js + Express REST API · MongoDB Atlas · Statistical Z-Score Detection
+> **Evaluation 1 (`CE1/`)** · Vanilla JavaScript frontend · Node.js + Express REST API · MongoDB Atlas · Statistical Z-Score Detection
 >
-> Backend setup, API reference, Postman and deployment: see [`backend/README.md`](backend/README.md).
+> For the standalone MVC backend see [`../CE2/README.md`](../CE2/README.md), and for the React conversion see [`../FE/README.md`](../FE/README.md).
+>
+> Paired `CE1` backend setup and API reference: see [`backend/README.md`](backend/README.md).
 
 ---
 
@@ -283,24 +285,24 @@ The frontend design was not changed. Only the data layer (`js/storage.js`, new `
 
 ## 13. How to Run
 
-1. Clone the repository and install the backend:
+1. Clone the repository and install the `CE1` backend:
    ```bash
    git clone https://github.com/38sukritti/Aurelis.git
-   cd Aurelis/backend
+   cd Aurelis/CE1/backend
    npm install
    cp .env.example .env      # then fill in MONGODB_URI and JWT_SECRET
    npm run dev
    ```
 
-2. Open **http://localhost:5050**. The backend serves the existing frontend as well as the API, so no second server is needed.
-   - You can still use VS Code Live Server or `python3 -m http.server`. `js/api.js` then calls the backend on `http://localhost:5050/api`.
+2. Open **http://localhost:5050**. The `CE1` backend serves the `CE1/` vanilla HTML/CSS/JS frontend as well as the API, so no second server is needed.
+   - You can still use VS Code Live Server or `python3 -m http.server`. `CE1/js/api.js` then calls the backend on `http://localhost:5050/api`.
 
 3. Application flow:
    ```
    index.html → login.html → dashboard.html (#/dashboard, #/transactions, #/anomalies, ...)
    ```
 
-4. Run the API tests: `cd backend && npm test`.
+4. Run the `CE1` API tests: `cd CE1/backend && npm test`.
 
 Full details (environment variables, API reference, Postman, Render deployment): [`backend/README.md`](backend/README.md).
 
